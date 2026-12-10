@@ -107,6 +107,10 @@ function play(i, unmute) {
   };
 }
 tv.addEventListener('ended', () => play(current + 1, !tv.muted));
+let errSlot = -1;
+tv.addEventListener('error', () => { // skip a dead file instead of sitting on black
+  if (current >= 0 && current !== errSlot) { errSlot = current; play(current + 1, !tv.muted); }
+});
 setInterval(() => { // stay glued to the broadcast clock
   const i = slotAt(Date.now());
   if (i !== -1 && i !== current) play(i, !tv.muted);
